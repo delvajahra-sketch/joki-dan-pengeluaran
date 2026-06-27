@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>JokiTrack</title>
+<style>
+:root {
+  --bg: #0f0f13;
+  --surface: #1a1a22;
+  --card: #22222e;
+  --border: #2e2e3e;
+  --accent: #7c6ef9;
+  --accent-light: #a89afc;
+  --accent-dim: #2a2545;
+  --success: #3ecf8e;
+  --success-dim: #0d3326;
+  --warning: #f5a623;
+  --warning-dim: #3d2800;
+  --danger: #ff5c5c;
+  --danger-dim: #3d0f0f;
+  --text: #e8e8f0;
+  --text-2: #9898b0;
+  --text-3: #5a5a72;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --bottom-bar: 68px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 15px; min-height: 100vh; padding-bottom: var(--bottom-bar); overscroll-behavior: none; }
+
+.page { display: none; padding: 0 0 1rem; }
+.page.active { display: block; }
+
+/* Header */
+.topbar { position: sticky; top: 0; z-index: 10; background: var(--bg); padding: 1rem 1rem 0.5rem; border-bottom: 1px solid var(--border); }
+.topbar h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+.topbar .sub { font-size: 13px; color: var(--text-2); margin-top: 2px; }
+
+/* Bottom nav */
+.bottomnav { position: fixed; bottom: 0; left: 0; right: 0; height: var(--bottom-bar); background: var(--surface); border-top: 1px solid var(--border); display: flex; z-index: 100; padding-bottom: env(safe-area-inset-bottom, 0); }
+.nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; color: var(--text-3); font-size: 10px; font-weight: 500; border: none; background: none; transition: color 0.15s; padding: 0; }
+.nav-btn.active { color: var(--accent-light); }
+.nav-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.nav-icon-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--accent); margin-top: -4px; opacity: 0; transition: opacity 0.15s; }
+.nav-btn.active .nav-icon-dot { opacity: 1; }
+
+/* Cards */
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; }
+.section { padding: 1rem 1rem 0; }
+
+/* Badges */
+.badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 20px; }
+.badge-group { background: #1e2a3a; color: #6ab0f5; }
+.badge-wa { background: #1a2e1e; color: #5dd47a; }
+.badge-urgent { background: #3d1a1a; color: #ff7070; }
+.badge-done { background: #1a2e1e; color: var(--success); }
+.badge-pending { background: #2d2a1a; color: var(--warning); }
+
+/* Form elements */
+label { display: block; font-size: 12px; font-weight: 600; color: var(--text-2); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+input, select, textarea { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; color: var(--text); font-size: 15px; font-family: inherit; outline: none; transition: border-color 0.15s; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+select option { background: var(--card); }
+textarea { resize: vertical; min-height: 80px; }
+
+.form-group { margin-bottom: 1rem; }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* Buttons */
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; border: none; border-radius: var(--radius-sm); padding: 12px 16px; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.15s; width: 100%; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:active { transform: scale(0.97); background: #6a5de0; }
+.btn-danger { background: var(--danger-dim); color: var(--danger); border: 1px solid #5c2020; }
+.btn-ghost { background: transparent; color: var(--text-2); border: 1px solid var(--border); }
+
+/* Dashboard */
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stat-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
+.stat-label { font-size: 11px; color: var(--text-2); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.stat-value { font-size: 22px; font-weight: 700; margin-top: 4px; letter-spacing: -0.5px; }
+.stat-sub { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+.stat-accent { color: var(--accent-light); }
+.stat-success { color: var(--success); }
+.stat-warning { color: var(--warning); }
+.stat-danger { color: var(--danger); }
+
+/* Order cards */
+.order-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 10px; }
+.order-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; }
+.order-id { font-size: 16px; font-weight: 700; }
+.order-fee { font-size: 17px; font-weight: 700; color: var(--success); }
+.order-fee.net { color: var(--accent-light); }
+.order-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.order-dl { font-size: 13px; color: var(--text-2); display: flex; align-items: center; gap: 4px; }
+.order-detail { font-size: 13px; color: var(--text-2); border-top: 1px solid var(--border); padding-top: 8px; margin-top: 4px; line-height: 1.5; }
+.order-actions { display: flex; gap: 8px; margin-top: 10px; }
+.order-actions .btn { padding: 8px; font-size: 13px; width: auto; flex: 1; }
+
+/* Deadline countdown */
+.dl-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 20px; }
+.dl-ok { background: #1a2e1e; color: var(--success); }
+.dl-soon { background: var(--warning-dim); color: var(--warning); }
+.dl-overdue { background: var(--danger-dim); color: var(--danger); }
+
+/* Pengeluaran */
+.expense-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.expense-name { font-size: 14px; font-weight: 500; }
+.expense-amount { font-size: 14px; font-weight: 700; color: var(--danger); }
+.expense-time { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+
+/* Progress bar */
+.progress-wrap { background: var(--surface); border-radius: 20px; height: 8px; overflow: hidden; margin: 8px 0; }
+.progress-bar { height: 100%; border-radius: 20px; transition: width 0.5s ease; }
+.progress-ok { background: var(--success); }
+.progress-warn { background: var(--warning); }
+.progress-over { background: var(--danger); }
+
+/* Cicilan block */
+.cicilan-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.cicilan-name { font-size: 14px; font-weight: 500; }
+.cicilan-info { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+.cicilan-amount { font-size: 15px; font-weight: 700; color: var(--warning); }
+
+/* Alarm badge */
+.alarm-status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 5px 10px; border-radius: 20px; }
+.alarm-on { background: var(--success-dim); color: var(--success); }
+.alarm-off { background: var(--danger-dim); color: var(--danger); }
+
+/* Toast */
+.toast { position: fixed; top: 1rem; left: 1rem; right: 1rem; z-index: 999; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; font-size: 14px; font-weight: 500; transform: translateY(-120%); transition: transform 0.3s ease; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+.toast.show { transform: translateY(0); }
+.toast.danger { border-color: var(--danger); color: var(--danger); }
+.toast.success { border-color: var(--success); color: var(--success); }
+.toast.warning { border-color: var(--warning); color: var(--warning); }
+
+/* Switch */
+.switch-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; }
+.switch { position: relative; width: 44px; height: 26px; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; inset: 0; background: var(--border); border-radius: 26px; transition: 0.2s; cursor: pointer; }
+.slider:before { content:''; position:absolute; height:20px; width:20px; left:3px; bottom:3px; background:#fff; border-radius:50%; transition:0.2s; }
+.switch input:checked + .slider { background: var(--accent); }
+.switch input:checked + .slider:before { transform: translateX(18px); }
+
+/* Section title */
+.section-title { font-size: 13px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.8px; margin: 1.2rem 0 0.6rem; }
+
+/* Divider */
+.divider { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
+
+.empty-state { text-align: center; padding: 3rem 1rem; color: var(--text-3); }
+.empty-state svg { width: 40px; height: 40px; margin-bottom: 12px; stroke: var(--text-3); }
+.empty-state p { font-size: 14px; }
+
+.dot-live { display: inline-block; width: 7px; height: 7px; background: var(--danger); border-radius: 50%; animation: pulse 1.2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text-2); transition: all 0.15s; }
+.chip.sel { background: var(--accent-dim); color: var(--accent-light); border-color: var(--accent); }
+
+input[type=number] { -moz-appearance: textfield; }
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- ===== PAGE: DASHBOARD ===== -->
+<div class="page active" id="page-home">
+  <div class="topbar">
+    <h1>JokiTrack 📋</h1>
+    <div class="sub" id="today-date"></div>
+  </div>
+  <div class="section">
+    <div class="section-title">Hari ini</div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Pendapatan Bersih</div>
+        <div class="stat-value stat-success" id="dash-income">Rp 0</div>
+        <div class="stat-sub" id="dash-orders-count">0 order</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pengeluaran</div>
+        <div class="stat-value stat-danger" id="dash-expense">Rp 0</div>
+        <div class="stat-sub" id="dash-expense-limit">Limit Rp 50.000</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Saldo Bersih</div>
+        <div class="stat-value stat-accent" id="dash-net">Rp 0</div>
+        <div class="stat-sub">setelah pengeluaran</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Cicilan/hari</div>
+        <div class="stat-value stat-warning" id="dash-cicilan">Rp 0</div>
+        <div class="stat-sub" id="dash-cicilan-info">estimasi harian</div>
+      </div>
+    </div>
+
+    <div class="section-title">Batas pengeluaran harian</div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span id="dash-prog-label" style="font-size:13px;color:var(--text-2)">0 / Rp 50.000</span>
+        <span id="dash-prog-pct" style="font-size:13px;font-weight:700">0%</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar progress-ok" id="dash-progress" style="width:0%"></div></div>
+    </div>
+
+    <div class="section-title">Deadline mendekat <span class="dot-live"></span></div>
+    <div id="dash-deadlines">
+      <div class="empty-state"><p>Belum ada order aktif</p></div>
+    </div>
+
+    <div class="section-title">Alarm & Notifikasi</div>
+    <div class="card">
+      <div class="switch-row">
+        <div>
+          <div style="font-size:14px;font-weight:600">Izinkan notifikasi</div>
+          <div style="font-size:12px;color:var(--text-3);margin-top:2px">Pengingat deadline & pengeluaran</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="notif-toggle" onchange="toggleNotif(this)"><span class="slider"></span></label>
+      </div>
+      <div id="notif-status" class="alarm-status alarm-off" style="margin-top:4px">
+        <span>🔕</span> Notifikasi belum aktif
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE: ORDERS ===== -->
+<div class="page" id="page-orders">
+  <div class="topbar">
+    <h1>Order Masuk</h1>
+    <div class="sub" id="order-count-label">0 order aktif</div>
+  </div>
+  <div class="section">
+    <div class="chip-row" id="order-filter-chips">
+      <div class="chip sel" onclick="filterOrders('all',this)">Semua</div>
+      <div class="chip" onclick="filterOrders('pending',this)">Pending</div>
+      <div class="chip" onclick="filterOrders('done',this)">Selesai</div>
+      <div class="chip" onclick="filterOrders('overdue',this)">Terlambat</div>
+    </div>
+    <div id="orders-list" style="margin-top:12px"></div>
+  </div>
+</div>
+
+<!-- ===== PAGE: TAMBAH ORDER ===== -->
+<div class="page" id="page-add">
+  <div class="topbar">
+    <h1>Tambah Order</h1>
+    <div class="sub">Input data order baru</div>
+  </div>
+  <div class="section">
+    <div class="form-group">
+      <label>Nomor Hunter / Cust</label>
+      <input type="text" id="f-cust" placeholder="Contoh: 628123456789">
+    </div>
+    <div class="form-group">
+      <label>Deadline</label>
+      <input type="datetime-local" id="f-dl">
+    </div>
+    <div class="form-group">
+      <label>Sumber Order</label>
+      <div class="chip-row" id="source-chips">
+        <div class="chip sel" onclick="pickSource('grup',this)">Grup (potong 25%)</div>
+        <div class="chip" onclick="pickSource('wa',this)">WA Pribadi (full)</div>
+      </div>
+    </div>
+    <div class="form-group" id="grup-name-wrap">
+      <label>Nama Grup</label>
+      <input type="text" id="f-grup" placeholder="Nama grup admin">
+    </div>
+    <div class="form-group">
+      <label>Fee Order (Rp)</label>
+      <input type="text" id="f-fee" placeholder="Rp 0" oninput="formatFeeInput(this)" inputmode="numeric">
+      <div id="fee-preview" style="margin-top:6px;font-size:13px;color:var(--text-2)"></div>
+    </div>
+    <div class="form-group">
+      <label>Detail Tugas</label>
+      <textarea id="f-detail" placeholder="Deskripsi tugas, platform, ketentuan dll..."></textarea>
+    </div>
+    <button class="btn btn-primary" onclick="submitOrder()">💾 Simpan Order</button>
+  </div>
+</div>
+
+<!-- ===== PAGE: PENGELUARAN ===== -->
+<div class="page" id="page-expense">
+  <div class="topbar">
+    <h1>Pengeluaran</h1>
+    <div class="sub">Limit harian Rp 50.000</div>
+  </div>
+  <div class="section">
+    <div class="card" style="margin-bottom:1rem">
+      <div id="exp-prog-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span id="exp-prog-label" style="font-size:13px;color:var(--text-2)">Rp 0 / Rp 50.000</span>
+          <span id="exp-prog-pct" style="font-size:13px;font-weight:700">0%</span>
+        </div>
+        <div class="progress-wrap"><div class="progress-bar progress-ok" id="exp-progress" style="width:0%"></div></div>
+        <div id="exp-over-msg" style="font-size:12px;color:var(--danger);margin-top:4px;display:none">⚠️ Melebihi batas! Kurangi pengeluaranmu.</div>
+      </div>
+    </div>
+
+    <div class="section-title">Cicilan tetap</div>
+    <div class="card" id="cicilan-list"></div>
+
+    <div class="section-title">Tambah pengeluaran hari ini</div>
+    <div class="card">
+      <div class="form-group">
+        <label>Keterangan</label>
+        <input type="text" id="e-name" placeholder="Makan siang, bensin, dll">
+      </div>
+      <div class="form-group">
+        <label>Jumlah (Rp)</label>
+        <input type="text" id="e-amount" placeholder="Rp 0" oninput="formatFeeInput(this)" inputmode="numeric">
+      </div>
+      <button class="btn btn-primary" onclick="addExpense()">+ Tambah</button>
+    </div>
+
+    <div class="section-title">Hari ini</div>
+    <div id="expense-list">
+      <div class="empty-state"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15v-4H7l5-8v4h4l-5 8z"/></svg><p>Belum ada pengeluaran hari ini</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom nav -->
+<nav class="bottomnav">
+  <button class="nav-btn active" onclick="goPage('home',this)" id="nav-home">
+    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span>Home</span>
+    <div class="nav-icon-dot"></div>
+  </button>
+  <button class="nav-btn" onclick="goPage('orders',this)" id="nav-orders">
+    <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+    <span>Order</span>
+    <div class="nav-icon-dot"></div>
+  </button>
+  <button class="nav-btn" onclick="goPage('add',this)" id="nav-add">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    <span>Tambah</span>
+    <div class="nav-icon-dot"></div>
+  </button>
+  <button class="nav-btn" onclick="goPage('expense',this)" id="nav-expense">
+    <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+    <span>Keluar</span>
+    <div class="nav-icon-dot"></div>
+  </button>
+</nav>
+
+<script>
+// ---- STATE ----
+let orders = JSON.parse(localStorage.getItem('joki_orders') || '[]');
+let expenses = JSON.parse(localStorage.getItem('joki_expenses') || '[]');
+const DAILY_LIMIT = 50000;
+const CICILAN = [
+  { name: 'KPR / Pinjaman 80jt', perDay: Math.round(80000000 / (12 * 30)), info: 'estimasi 1 tahun' },
+  { name: 'Cicilan Laptop', perDay: Math.round(500000 / 5), info: '500k tiap 5 hari' },
+  { name: 'Kost', perDay: Math.round(500000 / 30), info: '500k/bulan' },
+  { name: 'UKT', perDay: Math.round(1000000 / 180), info: '1jt per 6 bulan' }
+];
+
+let currentSource = 'grup';
+let notifEnabled = false;
+let alarmIntervals = [];
+
+// ---- FORMAT ----
+function rupiah(n) {
+  n = Math.round(n || 0);
+  return 'Rp ' + n.toLocaleString('id-ID');
+}
+
+function formatFeeInput(el) {
+  let raw = el.value.replace(/\D/g, '');
+  if (!raw) { el.value = ''; updateFeePreview(); return; }
+  el.value = 'Rp ' + parseInt(raw).toLocaleString('id-ID');
+  updateFeePreview();
+}
+
+function parseRupiah(str) {
+  return parseInt((str || '0').replace(/\D/g, '')) || 0;
+}
+
+function timeAgo(dateStr) {
+  const now = Date.now();
+  const dl = new Date(dateStr).getTime();
+  const diff = dl - now;
+  const abs = Math.abs(diff);
+  const h = Math.floor(abs / 3600000);
+  const m = Math.floor((abs % 3600000) / 60000);
+  if (diff < 0) return { label: `${h}j ${m}m terlambat`, cls: 'dl-overdue' };
+  if (diff < 3600000 * 2) return { label: `${h}j ${m}m lagi`, cls: 'dl-soon' };
+  if (diff < 3600000 * 6) return { label: `${h}j lagi`, cls: 'dl-soon' };
+  return { label: `${h}j lagi`, cls: 'dl-ok' };
+}
+
+function todayKey() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+// ---- PAGE NAV ----
+function goPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+  else document.getElementById('nav-' + name).classList.add('active');
+  if (name === 'home') renderDash();
+  if (name === 'orders') renderOrders();
+  if (name === 'expense') renderExpense();
+}
+
+// ---- TOAST ----
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type ? ' ' + type : '');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ---- SOURCE ----
+function pickSource(src, el) {
+  currentSource = src;
+  document.querySelectorAll('#source-chips .chip').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+  document.getElementById('grup-name-wrap').style.display = src === 'grup' ? '' : 'none';
+  updateFeePreview();
+}
+
+function updateFeePreview() {
+  const fee = parseRupiah(document.getElementById('f-fee').value);
+  const net = currentSource === 'grup' ? Math.round(fee * 0.75) : fee;
+  const el = document.getElementById('fee-preview');
+  if (fee > 0) {
+    el.innerHTML = currentSource === 'grup'
+      ? `Dipotong 25% admin → Bersih: <strong style="color:var(--accent-light)">${rupiah(net)}</strong>`
+      : `WA Pribadi → Bersih: <strong style="color:var(--success)">${rupiah(net)}</strong>`;
+  } else { el.textContent = ''; }
+}
+
+// ---- ORDERS ----
+function submitOrder() {
+  const cust = document.getElementById('f-cust').value.trim();
+  const dl = document.getElementById('f-dl').value;
+  const grup = document.getElementById('f-grup').value.trim();
+  const fee = parseRupiah(document.getElementById('f-fee').value);
+  const detail = document.getElementById('f-detail').value.trim();
+
+  if (!cust || !dl || !fee) { showToast('Lengkapi nomor, deadline, dan fee!', 'danger'); return; }
+  const net = currentSource === 'grup' ? Math.round(fee * 0.75) : fee;
+  const order = {
+    id: Date.now(),
+    cust, dl, source: currentSource, grup,
+    fee, net, detail, status: 'pending',
+    date: todayKey()
+  };
+  orders.push(order);
+  localStorage.setItem('joki_orders', JSON.stringify(orders));
+
+  // Reset
+  ['f-cust','f-dl','f-grup','f-fee','f-detail'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('fee-preview').textContent = '';
+  currentSource = 'grup';
+  document.querySelectorAll('#source-chips .chip').forEach((c,i) => c.classList.toggle('sel', i===0));
+  document.getElementById('grup-name-wrap').style.display = '';
+
+  scheduleAlarms(order);
+  showToast('Order tersimpan! ' + rupiah(net) + ' bersih 🎉', 'success');
+  goPage('orders', null);
+}
+
+let orderFilter = 'all';
+function filterOrders(f, el) {
+  orderFilter = f;
+  document.querySelectorAll('#order-filter-chips .chip').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+  renderOrders();
+}
+
+function renderOrders() {
+  const list = document.getElementById('orders-list');
+  let filtered = [...orders].reverse();
+  const now = Date.now();
+
+  if (orderFilter === 'pending') filtered = filtered.filter(o => o.status === 'pending');
+  else if (orderFilter === 'done') filtered = filtered.filter(o => o.status === 'done');
+  else if (orderFilter === 'overdue') filtered = filtered.filter(o => o.status === 'pending' && new Date(o.dl).getTime() < now);
+
+  document.getElementById('order-count-label').textContent = orders.filter(o=>o.status==='pending').length + ' order aktif';
+
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/></svg><p>Tidak ada order di kategori ini</p></div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(o => {
+    const dl = timeAgo(o.dl);
+    const srcBadge = o.source === 'grup'
+      ? `<span class="badge badge-group">📌 ${o.grup || 'Grup'}</span>`
+      : `<span class="badge badge-wa">💬 WA Pribadi</span>`;
+    const statusBadge = o.status === 'done'
+      ? `<span class="badge badge-done">✓ Selesai</span>`
+      : `<span class="badge badge-pending">⏳ Pending</span>`;
+    const dlBadge = o.status === 'pending' ? `<span class="dl-pill ${dl.cls}">⏰ ${dl.label}</span>` : '';
+
+    return `<div class="order-card">
+      <div class="order-top">
+        <div>
+          <div class="order-id">#${o.cust}</div>
+          <div class="order-meta">${srcBadge}${statusBadge}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="order-fee">${rupiah(o.fee)}</div>
+          <div style="font-size:12px;color:var(--text-3)">Bersih: <strong style="color:var(--accent-light)">${rupiah(o.net)}</strong></div>
+        </div>
+      </div>
+      <div class="order-meta">${dlBadge}<span style="font-size:12px;color:var(--text-3)">DL: ${new Date(o.dl).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></div>
+      ${o.detail ? `<div class="order-detail">${o.detail}</div>` : ''}
+      <div class="order-actions">
+        ${o.status === 'pending' ? `<button class="btn btn-ghost" onclick="markDone(${o.id})">✓ Selesai</button>` : ''}
+        <button class="btn btn-danger" onclick="deleteOrder(${o.id})">🗑 Hapus</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function markDone(id) {
+  const o = orders.find(x => x.id === id);
+  if (o) { o.status = 'done'; localStorage.setItem('joki_orders', JSON.stringify(orders)); }
+  renderOrders();
+  renderDash();
+  showToast('Order selesai! 🎉', 'success');
+}
+
+function deleteOrder(id) {
+  orders = orders.filter(x => x.id !== id);
+  localStorage.setItem('joki_orders', JSON.stringify(orders));
+  renderOrders();
+  renderDash();
+}
+
+// ---- EXPENSE ----
+function addExpense() {
+  const name = document.getElementById('e-name').value.trim();
+  const amount = parseRupiah(document.getElementById('e-amount').value);
+  if (!name || !amount) { showToast('Isi keterangan dan jumlah!', 'danger'); return; }
+
+  const todayExpenses = expenses.filter(e => e.date === todayKey());
+  const total = todayExpenses.reduce((s, e) => s + e.amount, 0) + amount;
+
+  expenses.push({ id: Date.now(), name, amount, date: todayKey(), time: new Date().toLocaleTimeString('id-ID', {hour:'2-digit',minute:'2-digit'}) });
+  localStorage.setItem('joki_expenses', JSON.stringify(expenses));
+
+  document.getElementById('e-name').value = '';
+  document.getElementById('e-amount').value = '';
+
+  if (total > DAILY_LIMIT) {
+    showToast(`🚨 Kamu melebihi batas! Total ${rupiah(total)} > Rp 50.000. Kurangi pengeluaran!`, 'danger');
+    if (notifEnabled) sendNotif('Batas Pengeluaran Terlewat!', `Total pengeluaran hari ini ${rupiah(total)}. Kurangi pengeluaran!`);
+  } else {
+    showToast(`+ ${rupiah(amount)} dicatat`, 'success');
+  }
+  renderExpense();
+  renderDash();
+}
+
+function renderExpense() {
+  const today = expenses.filter(e => e.date === todayKey());
+  const total = today.reduce((s, e) => s + e.amount, 0);
+  const pct = Math.min((total / DAILY_LIMIT) * 100, 100);
+  const over = total > DAILY_LIMIT;
+
+  document.getElementById('exp-prog-label').textContent = `${rupiah(total)} / ${rupiah(DAILY_LIMIT)}`;
+  document.getElementById('exp-prog-pct').textContent = Math.round((total/DAILY_LIMIT)*100) + '%';
+  const bar = document.getElementById('exp-progress');
+  bar.style.width = pct + '%';
+  bar.className = 'progress-bar ' + (over ? 'progress-over' : pct > 70 ? 'progress-warn' : 'progress-ok');
+  document.getElementById('exp-over-msg').style.display = over ? '' : 'none';
+
+  // Cicilan
+  const cRow = CICILAN.map(c => `<div class="cicilan-row">
+    <div><div class="cicilan-name">${c.name}</div><div class="cicilan-info">${c.info}</div></div>
+    <div class="cicilan-amount">${rupiah(c.perDay)}/hari</div>
+  </div>`).join('');
+  document.getElementById('cicilan-list').innerHTML = cRow;
+
+  // List
+  const list = document.getElementById('expense-list');
+  if (!today.length) {
+    list.innerHTML = '<div class="empty-state"><p>Belum ada pengeluaran hari ini</p></div>';
+    return;
+  }
+  list.innerHTML = today.reverse().map(e => `
+    <div class="expense-item">
+      <div><div class="expense-name">${e.name}</div><div class="expense-time">${e.time}</div></div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="expense-amount">-${rupiah(e.amount)}</div>
+        <button onclick="delExpense(${e.id})" style="background:none;border:none;color:var(--text-3);cursor:pointer;font-size:16px">×</button>
+      </div>
+    </div>`).join('');
+}
+
+function delExpense(id) {
+  expenses = expenses.filter(e => e.id !== id);
+  localStorage.setItem('joki_expenses', JSON.stringify(expenses));
+  renderExpense();
+  renderDash();
+}
+
+// ---- DASHBOARD ----
+function renderDash() {
+  document.getElementById('today-date').textContent = new Date().toLocaleDateString('id-ID', { weekday:'long', day:'numeric', month:'long' });
+
+  const today = todayKey();
+  const todayOrders = orders.filter(o => o.date === today && o.status !== 'done');
+  const income = orders.filter(o => o.status === 'done' && o.date === today).reduce((s,o) => s+o.net, 0);
+  const expTotal = expenses.filter(e => e.date === today).reduce((s,e) => s+e.amount, 0);
+  const cicilanPerDay = CICILAN.reduce((s,c) => s+c.perDay, 0);
+  const net = income - expTotal - cicilanPerDay;
+
+  document.getElementById('dash-income').textContent = rupiah(income);
+  document.getElementById('dash-orders-count').textContent = orders.filter(o=>o.status==='done'&&o.date===today).length + ' selesai hari ini';
+  document.getElementById('dash-expense').textContent = rupiah(expTotal);
+  document.getElementById('dash-net').textContent = rupiah(Math.max(0, net));
+  document.getElementById('dash-cicilan').textContent = rupiah(cicilanPerDay);
+
+  const pct = Math.min((expTotal / DAILY_LIMIT) * 100, 100);
+  const over = expTotal > DAILY_LIMIT;
+  document.getElementById('dash-prog-label').textContent = `${rupiah(expTotal)} / ${rupiah(DAILY_LIMIT)}`;
+  document.getElementById('dash-prog-pct').textContent = Math.round((expTotal/DAILY_LIMIT)*100) + '%';
+  const bar = document.getElementById('dash-progress');
+  bar.style.width = pct + '%';
+  bar.className = 'progress-bar ' + (over ? 'progress-over' : pct > 70 ? 'progress-warn' : 'progress-ok');
+
+  // Deadlines
+  const pending = orders.filter(o => o.status === 'pending').sort((a,b) => new Date(a.dl)-new Date(b.dl));
+  const dlEl = document.getElementById('dash-deadlines');
+  if (!pending.length) {
+    dlEl.innerHTML = '<div class="empty-state"><p>Tidak ada order pending</p></div>';
+  } else {
+    dlEl.innerHTML = pending.slice(0,3).map(o => {
+      const dl = timeAgo(o.dl);
+      return `<div class="order-card" style="margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-size:15px;font-weight:700">#${o.cust}</div>
+            <div style="font-size:12px;color:var(--text-2);margin-top:2px">${o.detail ? o.detail.slice(0,40)+'...' : 'No detail'}</div>
+          </div>
+          <span class="dl-pill ${dl.cls}">${dl.label}</span>
+        </div>
+      </div>`;
+    }).join('');
+  }
+}
+
+// ---- NOTIF & ALARM ----
+function toggleNotif(el) {
+  if (el.checked) {
+    if ('Notification' in window) {
+      Notification.requestPermission().then(p => {
+        if (p === 'granted') {
+          notifEnabled = true;
+          document.getElementById('notif-status').className = 'alarm-status alarm-on';
+          document.getElementById('notif-status').innerHTML = '🔔 Notifikasi aktif';
+          showToast('Notifikasi diaktifkan!', 'success');
+          startHourlyReminder();
+        } else {
+          el.checked = false;
+          showToast('Izin notifikasi ditolak. Aktifkan di pengaturan browser.', 'danger');
+        }
+      });
+    } else {
+      el.checked = false;
+      showToast('Browser tidak mendukung notifikasi', 'danger');
+    }
+  } else {
+    notifEnabled = false;
+    document.getElementById('notif-status').className = 'alarm-status alarm-off';
+    document.getElementById('notif-status').innerHTML = '🔕 Notifikasi belum aktif';
+    alarmIntervals.forEach(clearInterval);
+    alarmIntervals = [];
+  }
+}
+
+function sendNotif(title, body) {
+  if (!notifEnabled || Notification.permission !== 'granted') return;
+  new Notification(title, { body, icon: '' });
+}
+
+function startHourlyReminder() {
+  const id = setInterval(() => {
+    const pending = orders.filter(o => o.status === 'pending');
+    if (!pending.length) return;
+    const urgent = pending.filter(o => {
+      const diff = new Date(o.dl) - Date.now();
+      return diff > 0 && diff < 3600000 * 3;
+    });
+    if (urgent.length) {
+      sendNotif('⚡ Deadline Mendekat!', `${urgent.length} order perlu segera diselesaikan!`);
+    } else {
+      sendNotif('📋 Pengingat JokiTrack', `Ada ${pending.length} order pending. Yuk dikerjain!`);
+    }
+  }, 3600000);
+  alarmIntervals.push(id);
+}
+
+function scheduleAlarms(order) {
+  if (!notifEnabled) return;
+  const dl = new Date(order.dl).getTime();
+  const now = Date.now();
+  const intervals = [3600000 * 24, 3600000 * 2, 3600000];
+  intervals.forEach(before => {
+    const t = dl - before - now;
+    if (t > 0) {
+      setTimeout(() => {
+        sendNotif('⏰ Deadline Order #' + order.cust,
+          `Deadline ${before===3600000?'1 jam':before===3600000*2?'2 jam':'1 hari'} lagi! Segera kerjakan.`);
+      }, t);
+    }
+  });
+}
+
+// ---- INIT ----
+renderDash();
+
+// Set default datetime to now+1day
+const dl = document.getElementById('f-dl');
+const d = new Date(Date.now() + 86400000);
+d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+dl.value = d.toISOString().slice(0,16);
+</script>
+</body>
+</html>
